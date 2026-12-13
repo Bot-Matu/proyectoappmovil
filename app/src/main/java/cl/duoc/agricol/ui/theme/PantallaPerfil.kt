@@ -30,6 +30,10 @@ import cl.duoc.agricol.ui.theme.RojoAlerta
 import cl.duoc.agricol.ui.theme.RojoSuave
 import cl.duoc.agricol.ui.theme.TextoSecundario
 import cl.duoc.agricol.viewmodel.UsuarioViewModel
+import androidx.compose.material.icons.filled.CheckCircle
+import cl.duoc.agricol.ui.theme.VerdeAgricol
+import cl.duoc.agricol.ui.theme.VerdeClaroFondo
+import cl.duoc.agricol.ui.theme.VerdeOscuroTexto
 
 @Composable
 fun PantallaPerfil(viewModel: UsuarioViewModel, onCerrarSesion: () -> Unit = {}) {
@@ -106,7 +110,7 @@ fun PantallaPerfil(viewModel: UsuarioViewModel, onCerrarSesion: () -> Unit = {})
         Spacer(modifier = Modifier.height(16.dp))
 
         TituloSeccion("AJUSTES & DOCUMENTOS")
-        FilaAjuste("Verificar Documentos de Poda")
+        FilaAjuste("Documentos verificados")
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -163,29 +167,36 @@ private fun FilaDato(etiqueta: String, valor: String) {
     }
 }
 
-// Una fila de ajustes con ícono a la izquierda y flecha a la derecha
+
+// Fila de verificación: fondo verde suave, ícono de documento y check verde a la derecha
 @Composable
 private fun FilaAjuste(texto: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(GrisFondo)
+            .background(VerdeClaroFondo)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             imageVector = Icons.Outlined.Description,
             contentDescription = null,
-            tint = AzulPrimario,
+            tint = VerdeAgricol,
             modifier = Modifier.size(20.dp)
         )
         Spacer(modifier = Modifier.width(12.dp))
-        Text(text = texto, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        Text(
+            text = texto,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            color = VerdeOscuroTexto,
+            modifier = Modifier.weight(1f)
+        )
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = null,
-            tint = TextoSecundario
+            imageVector = Icons.Filled.CheckCircle,
+            contentDescription = "Verificado",
+            tint = VerdeAgricol
         )
     }
 }

@@ -26,6 +26,13 @@ import cl.duoc.agricol.model.Publicacion
 import cl.duoc.agricol.ui.theme.AzulPrimario
 import cl.duoc.agricol.ui.theme.AzulSuave
 import cl.duoc.agricol.ui.theme.TextoSecundario
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import cl.duoc.agricol.ui.theme.DialogAgricol
+import cl.duoc.agricol.ui.theme.VerdeAgricol
 
 @Composable
 fun PantallaDetalle(
@@ -33,6 +40,19 @@ fun PantallaDetalle(
     onVolver: () -> Unit,
     onChat: () -> Unit
 ) {
+    // Controla si se muestra el modal de postulación enviada
+    var mostrarPostulacion by remember { mutableStateOf(false) }
+
+    if (mostrarPostulacion) {
+        DialogAgricol(
+            titulo = "¡Postulación enviada!",
+            mensaje = "Tu postulación a \"${publicacion.titulo}\" fue enviada a ${publicacion.contratante}.",
+            icono = Icons.Filled.CheckCircle,
+            colorIcono = VerdeAgricol,
+            textoBoton = "Entendido",
+            onAceptar = { mostrarPostulacion = false }
+        )
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -149,12 +169,12 @@ fun PantallaDetalle(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Button(
-                onClick = { /* aquí irá aplicar al trabajo */ },
+                onClick = { mostrarPostulacion = true },
                 modifier = Modifier
                     .weight(1f)
                     .height(52.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = AzulPrimario)
+                colors = ButtonDefaults.buttonColors(containerColor = VerdeAgricol)
             ) {
                 Text(text = "Aplicar / Postular", fontWeight = FontWeight.Bold)
             }

@@ -23,7 +23,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.agricol.model.Publicacion
 import cl.duoc.agricol.ui.theme.AzulOscuro
 import cl.duoc.agricol.ui.theme.AzulPrimario
@@ -31,6 +30,9 @@ import cl.duoc.agricol.ui.theme.AzulSuave
 import cl.duoc.agricol.ui.theme.FondoApp
 import cl.duoc.agricol.ui.theme.TextoSecundario
 import cl.duoc.agricol.viewmodel.PublicacionViewModel
+import cl.duoc.agricol.ui.theme.VerdeAgricol
+import cl.duoc.agricol.ui.theme.VerdeClaroFondo
+import cl.duoc.agricol.ui.theme.VerdeOscuroTexto
 
 @Composable
 fun PantallaInicio(
@@ -82,7 +84,7 @@ private fun BannerTemporada() {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(Brush.horizontalGradient(listOf(AzulPrimario, AzulOscuro)))
+            .background(Brush.horizontalGradient(listOf(AzulPrimario, VerdeAgricol)))
             .padding(20.dp)
     ) {
         Text(
@@ -142,6 +144,19 @@ private fun TarjetaPublicacion(
                     .clip(RoundedCornerShape(50))
                     .background(Color.White)
                     .padding(horizontal = 12.dp, vertical = 6.dp)
+            )
+            // Insignia de verificación, arriba a la izquierda de la foto
+            Text(
+                text = "✔ Verificado",
+                color = VerdeOscuroTexto,
+                fontWeight = FontWeight.Bold,
+                fontSize = 11.sp,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(12.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(VerdeClaroFondo)
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
             )
         }
 
