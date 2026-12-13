@@ -54,6 +54,21 @@ class MensajeRepositoryImpl(
     // Últimos mensajes bajados de cada conversación (así marcar como leído no gasta otra petición)
     @Volatile private var ultimosPorConversacion: Map<Int, List<MensajeRemoto>> = emptyMap()
 
+    // Nombres de usuarios bajados de Xano (id -> nombre)
+    @Volatile private var nombresCache: Map<Int, String> = emptyMap()
+
+    private suspend fun cargarNombres(api: ChatRepository) {
+        try {
+            nombresCache = nombresCache + api.obtenerNombres()
+        } catch (e: IOException) {
+            Log.w("AgricolChat", "nombres sin red", e)
+        } catch (e: HttpException) {
+            Log.w("AgricolChat", "nombres HTTP ${e.code()}", e)
+        } catch (e: JsonParseException) {
+            Log.e("AgricolChat", "nombres: respuesta no válida", e)
+        }
+    }
+
     // Para refrescar la lista de inmediato después de enviar
     private val refrescar = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
@@ -155,6 +170,12 @@ class MensajeRepositoryImpl(
     private suspend fun armarConversaciones(api: ChatRepository, yo: Int): List<ConversacionConNombre> {
         val conversaciones = api.obtenerConversaciones(yo)
         val mensajes = api.obtenerTodosLosMensajes().groupBy { it.conversacionId }
+        // Si falta el nombre de alguien, se bajan los nombres desde Xano
+        val faltaAlguien = conversaciones.any { c ->
+            val otro = if (c.usuario1Id == yo) c.usuario2Id else c.usuario1Id
+            otro !in nombresCache
+        }
+        if (faltaAlguien) cargarNombres(api)
         Log.d("AgricolChat", "usuario $yo: ${conversaciones.size} conversaciones en Xano")
         // Se guardan las horas de los mensajes del otro para calcular los no leídos
         tiemposDelOtro = mensajes.mapValues { (_, lista) -> lista.filter { it.emisorId != yo }.map { it.tiempo } }
@@ -165,7 +186,7 @@ class MensajeRepositoryImpl(
             ConversacionConNombre(
                 conversacionId = c.id,
                 otroUsuarioId = otroId,
-                nombre = usuarioDao.nombrePorId(otroId) ?: "Usuario",
+                nombre = nombresCache[otroId] ?: usuarioDao.nombrePorId(otroId) ?: "Usuario",
                 ultimoMensaje = ultimo.contenido,
                 ultimoMensajeTiempo = ultimo.tiempo,
                 noLeidos = propios.count { it.emisorId != yo && it.tiempo > (leidoHasta.value[c.id] ?: 0L) }
@@ -215,7 +236,7 @@ class MensajeRepositoryImpl(
     }
 
     override suspend fun nombreDeUsuario(usuarioId: Int): String =
-        usuarioDao.nombrePorId(usuarioId) ?: "Usuario"
+        nombresCache[usuarioId] ?: usuarioDao.nombrePorId(usuarioId) ?: "Usuario"
 
     private fun MensajeRemoto.aMensaje() = Mensaje(
         id = id,

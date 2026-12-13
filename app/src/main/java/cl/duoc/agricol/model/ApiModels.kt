@@ -50,3 +50,8 @@ data class MensajeRemoto(
     val tiempo: Long = 0L,
     val estadoMensaje: String = "ENVIADO"
 )
+// Solo id y nombre de un usuario (para mostrar nombres en la lista de mensajes)
+data class UsuarioNombre(
+    val id: Int,
+    val name: String
+)

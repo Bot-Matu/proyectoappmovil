@@ -12,6 +12,9 @@ interface ChatRepository {
 
     // Todos los mensajes en una sola llamada (para armar la lista de conversaciones)
     suspend fun obtenerTodosLosMensajes(): List<MensajeRemoto>
+
+    // Nombres de los usuarios (id -> nombre). Por defecto vacío
+    suspend fun obtenerNombres(): Map<Int, String> = emptyMap()
 }
 
 class ChatRepositoryImpl(
@@ -38,4 +41,7 @@ class ChatRepositoryImpl(
 
     override suspend fun obtenerTodosLosMensajes(): List<MensajeRemoto> =
         api.obtenerMensajes()
+
+    override suspend fun obtenerNombres(): Map<Int, String> =
+        api.obtenerUsuarios().associate { it.id to it.name }
 }
